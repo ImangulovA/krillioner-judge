@@ -1,0 +1,7 @@
+{
+  "_about": "Spelling dictionary (Amal 2026-12-21): per prompt id, a player's variant -> the list answer it means (its c, exactly). Checked before the cache and the LLM; keys are compared after cleanAnswer (lowercase, ё -> е, no punctuation).",
+  "d0r5": {
+    "крокодил геннадий": "Крокодил Гена",
+    "геннадий": "Крокодил Гена"
+  }
+}

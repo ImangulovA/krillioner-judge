@@ -1,0 +1,9 @@
+{
+  "name": "krillioner-judge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": true,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "krillioner", "database_id": "5830fede-330a-42e1-bd9a-dbcdefa98c90" }
+  ]
+}
