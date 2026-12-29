@@ -14,7 +14,7 @@ import day12 from "../content/day12.json";
 import aliasesJson from "../content/aliases.json";
 import type { DayFile, Env, Prompt } from "./types";
 import { cleanAnswer, normKey } from "./text";
-import { finalize, findListAnswer } from "./judge";
+import { finalize, findListAnswer, safeReason } from "./judge";
 import { buildAliases } from "./aliases";
 import { callModel, ESCALATION_MODEL, ESCALATION_TIMEOUT_MS, FALLBACK_MODEL, LLM_TIMEOUT_MS, PRIMARY_MODEL } from "./llm";
 import { corsHeaders } from "./cors";
@@ -26,7 +26,7 @@ const PROMPTS = new Map<string, Prompt>(DAYS.flatMap((day) => [...day.rare, ...d
 /** Known spellings of list answers («крокодил геннадий» -> «Крокодил Гена»): answered without the cache or the LLM. */
 const ALIASES = buildAliases(aliasesJson as Record<string, unknown>, PROMPTS);
 /** Version of the judge's rules; cached verdicts of older versions are judged again (v3 2026-12-20: strict, explains refusals). */
-const JUDGE_V = 10; // v10 2026-12-22: prompt B + refusals judged again by ESCALATION_MODEL (accepted v9 rows were carried over); v5 2026-12-21: a related object is not mapped onto a list answer; v6: descriptions do not count; v8: they may map to a list answer (player confirms), nameless keep the qualifier; v9: too general answers refused
+const JUDGE_V = 11; // v11 2026-12-28: famous flag instead of rarity 1..3 (kind scale), reasons name no other answer and say nothing of rarity; v10 2026-12-22: prompt B + refusals judged again by ESCALATION_MODEL (accepted v9 rows were carried over); v5 2026-12-21: a related object is not mapped onto a list answer; v6: descriptions do not count; v8: they may map to a list answer (player confirms), nameless keep the qualifier; v9: too general answers refused
 /** The game waits 15 s for the judge (JUDGE_MAX_MS, Amal 2026-12-22), then takes its own fallback; the Worker answers before that. */
 const BUDGET_MS = 14000;
 /** Less time than this left: no escalation, the flash verdict stands. */
@@ -96,7 +96,7 @@ async function handleJudge(req: Request, env: Env, cors: Record<string, string>)
   const ipCalls = await bump(env.DB, "judge_quota", `ip:${await sha256Hex(ip)}`, d);
   if (cached) {
     return json(
-      { valid: !!cached.valid, canonical: cached.canonical, share: cached.share_est, reason: playerReason(!!cached.valid, cached.reason ?? ""), source: "cache" },
+      { valid: !!cached.valid, canonical: cached.canonical, share: cached.share_est, reason: playerReason(!!cached.valid, safeReason(prompt, answer, cached.canonical, !!cached.valid, cached.reason ?? "", lang)), source: "cache" },
       200,
       cors,
     );
@@ -134,7 +134,7 @@ async function handleJudge(req: Request, env: Env, cors: Record<string, string>)
   )
     .bind(prompt.id, cacheKey, out.valid ? 1 : 0, out.canonical, out.share, out.reason, model, Date.now(), JUDGE_V)
     .run();
-  return json({ ...out, reason: playerReason(out.valid, out.reason), source: "llm" }, 200, cors);
+  return json({ ...out, reason: playerReason(out.valid, safeReason(prompt, answer, out.canonical, out.valid, out.reason, lang)), source: "llm" }, 200, cors);
 }
 
 /**

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanAnswer, normKey } from "../src/text";
-import { parseVerdict, finalize, findListAnswer, buildSystemPrompt } from "../src/judge";
+import { parseVerdict, finalize, findListAnswer, buildSystemPrompt, safeReason } from "../src/judge";
 import { quotaAllows } from "../src/quota";
 import { corsHeaders, originAllowed } from "../src/cors";
 import { playerReason } from "../src/index";
@@ -31,11 +31,12 @@ describe("cleanAnswer", () => {
 });
 
 describe("parseVerdict", () => {
-  it("maps rarity 1..3 to steps 13..15", () => {
+  it("maps famous to 0.002 and the rest to 0.0005, and still reads old rarity 1..3", () => {
+    expect(parseVerdict('{"valid":true,"canonical":"Лесото","famous":false,"reason":"ok"}')?.share).toBe(0.0005);
+    expect(parseVerdict('{"valid":true,"canonical":"Лесото","famous":true,"reason":"ok"}')?.share).toBe(0.002);
     expect(parseVerdict('{"valid":true,"canonical":"Лесото","rarity":3,"reason":"ok"}')?.share).toBe(0.0005);
     expect(parseVerdict('{"valid":true,"canonical":"Лесото","rarity":2,"reason":"ok"}')?.share).toBe(0.0013);
-    const v = parseVerdict('{"valid":true,"canonical":"Лесото","rarity":1,"reason":"ok"}');
-    expect(v?.share).toBe(0.002);
+    expect(parseVerdict('{"valid":true,"canonical":"Лесото","rarity":1,"reason":"ok"}')?.share).toBe(0.002);
   });
   it("rejects bad schema", () => {
     expect(parseVerdict("nope")).toBeNull();
@@ -130,6 +131,30 @@ describe("callModel", () => {
     expect(await callModel("k", "m", P, "a")).toBeNull();
     vi.stubGlobal("fetch", vi.fn((_u: string, init: RequestInit) => new Promise((_r, rej) => init.signal!.addEventListener("abort", () => rej(new Error("abort"))))));
     expect(await callModel("k", "m", P, "a", 20)).toBeNull();
+  });
+});
+
+describe("safeReason", () => {
+  const L: Prompt = {
+    ...P,
+    answers: [
+      { c: "Гайана", a: [], s: 0.00186, en: "Guyana" },
+      { c: "Altalena", a: ["альталена"], s: 0.001 },
+      { c: "Бейрутские ночи", a: [], s: 0.001 },
+    ],
+  };
+  it("hides reasons that name another answer of the list (cases from D1, JUDGE_FIX_PLAN § 3.3)", () => {
+    expect(safeReason(L, "гвинея", "", false, "Это страна Африки; в Америке Гайана", "ru")).toBe("Не подходит под условие задания");
+    expect(safeReason(L, "жаботинский", "", false, "Это фамилия, а его псевдоним был Altalena", "ru")).toBe("Не подходит под условие задания");
+    expect(safeReason(L, "guinea", "", false, "An African country; Guyana is in America", "en")).toBe("Does not fit the prompt");
+  });
+  it("hides reasons that talk about rarity", () => {
+    expect(safeReason(L, "x", "X", true, "С натяжкой: редкое название", "ru")).toBe("С натяжкой: засчитано");
+    expect(safeReason(L, "x", "X", true, "A stretch: not well known", "en")).toBe("A stretch: accepted");
+  });
+  it("keeps clean reasons and the player's own answer", () => {
+    expect(safeReason(L, "гвинея", "", false, "Это страна Африки", "ru")).toBe("Это страна Африки");
+    expect(safeReason(L, "бейрутские ночи", "Бейрутские ночи", true, "С натяжкой: Бейрутские ночи скорее пьеса", "ru")).toBe("С натяжкой: Бейрутские ночи скорее пьеса");
   });
 });
 
