@@ -18,6 +18,13 @@ import itDay3 from "../content/it/day3.json";
 import itDay4 from "../content/it/day4.json";
 import itDay5 from "../content/it/day5.json";
 import itDay6 from "../content/it/day6.json";
+import itDay7 from "../content/it/day7.json";
+import itDay8 from "../content/it/day8.json";
+import itDay9 from "../content/it/day9.json";
+import itDay10 from "../content/it/day10.json";
+import itDay11 from "../content/it/day11.json";
+import itDay12 from "../content/it/day12.json";
+import itDay13 from "../content/it/day13.json";
 import aliasesJson from "../content/aliases.json";
 import type { DayFile, Env, Prompt } from "./types";
 import { cleanAnswer, normKey } from "./text";
@@ -30,7 +37,7 @@ import { dayKey, quotaAllows, sha256Hex } from "./quota";
 /** Every day the game has shown or will show; prompt ids carry the day (d0r1 = day 0, rare, prompt 1). */
 const DAYS = [day0, day1, day2, day3, day4, day5, day6, day7, day8, day9, day10, day11, day12] as DayFile[];
 /** Days of the IT Edition (imangulov-games /krillioner-it): ids i<day>r<n>, rare prompts only. */
-const IT_DAYS = [itDay0, itDay1, itDay2, itDay3, itDay4, itDay5, itDay6] as DayFile[];
+const IT_DAYS = [itDay0, itDay1, itDay2, itDay3, itDay4, itDay5, itDay6, itDay7, itDay8, itDay9, itDay10, itDay11, itDay12, itDay13] as DayFile[];
 const PROMPTS = new Map<string, Prompt>([...DAYS, ...IT_DAYS].flatMap((day) => [...day.rare, ...day.common]).map((p) => [p.id, p]));
 /** Known spellings of list answers («крокодил геннадий» -> «Крокодил Гена»): answered without the cache or the LLM. */
 const ALIASES = buildAliases(aliasesJson as Record<string, unknown>, PROMPTS);
