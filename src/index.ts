@@ -25,6 +25,23 @@ import itDay10 from "../content/it/day10.json";
 import itDay11 from "../content/it/day11.json";
 import itDay12 from "../content/it/day12.json";
 import itDay13 from "../content/it/day13.json";
+import itDay14 from "../content/it/day14.json";
+import itDay15 from "../content/it/day15.json";
+import itDay16 from "../content/it/day16.json";
+import itDay17 from "../content/it/day17.json";
+import itDay18 from "../content/it/day18.json";
+import itDay19 from "../content/it/day19.json";
+import itDay20 from "../content/it/day20.json";
+import itDay21 from "../content/it/day21.json";
+import itDay22 from "../content/it/day22.json";
+import itDay23 from "../content/it/day23.json";
+import itDay24 from "../content/it/day24.json";
+import itDay25 from "../content/it/day25.json";
+import itDay26 from "../content/it/day26.json";
+import itDay27 from "../content/it/day27.json";
+import itDay28 from "../content/it/day28.json";
+import itDay29 from "../content/it/day29.json";
+import itDay30 from "../content/it/day30.json";
 import aliasesJson from "../content/aliases.json";
 import type { DayFile, Env, Prompt } from "./types";
 import { cleanAnswer, normKey } from "./text";
@@ -37,7 +54,7 @@ import { dayKey, quotaAllows, sha256Hex } from "./quota";
 /** Every day the game has shown or will show; prompt ids carry the day (d0r1 = day 0, rare, prompt 1). */
 const DAYS = [day0, day1, day2, day3, day4, day5, day6, day7, day8, day9, day10, day11, day12] as DayFile[];
 /** Days of the IT Edition (imangulov-games /krillioner-it): ids i<day>r<n>, rare prompts only. */
-const IT_DAYS = [itDay0, itDay1, itDay2, itDay3, itDay4, itDay5, itDay6, itDay7, itDay8, itDay9, itDay10, itDay11, itDay12, itDay13] as DayFile[];
+const IT_DAYS = [itDay0, itDay1, itDay2, itDay3, itDay4, itDay5, itDay6, itDay7, itDay8, itDay9, itDay10, itDay11, itDay12, itDay13, itDay14, itDay15, itDay16, itDay17, itDay18, itDay19, itDay20, itDay21, itDay22, itDay23, itDay24, itDay25, itDay26, itDay27, itDay28, itDay29, itDay30] as DayFile[];
 const PROMPTS = new Map<string, Prompt>([...DAYS, ...IT_DAYS].flatMap((day) => [...day.rare, ...day.common]).map((p) => [p.id, p]));
 /** Known spellings of list answers («крокодил геннадий» -> «Крокодил Гена»): answered without the cache or the LLM. */
 const ALIASES = buildAliases(aliasesJson as Record<string, unknown>, PROMPTS);
