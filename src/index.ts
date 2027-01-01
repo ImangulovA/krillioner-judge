@@ -11,6 +11,13 @@ import day9 from "../content/day9.json";
 import day10 from "../content/day10.json";
 import day11 from "../content/day11.json";
 import day12 from "../content/day12.json";
+import day13 from "../content/day13.json";
+import day14 from "../content/day14.json";
+import day15 from "../content/day15.json";
+import day16 from "../content/day16.json";
+import day17 from "../content/day17.json";
+import day18 from "../content/day18.json";
+import day19 from "../content/day19.json";
 import itDay0 from "../content/it/day0.json";
 import itDay1 from "../content/it/day1.json";
 import itDay2 from "../content/it/day2.json";
@@ -52,7 +59,7 @@ import { corsHeaders } from "./cors";
 import { dayKey, quotaAllows, sha256Hex } from "./quota";
 
 /** Every day the game has shown or will show; prompt ids carry the day (d0r1 = day 0, rare, prompt 1). */
-const DAYS = [day0, day1, day2, day3, day4, day5, day6, day7, day8, day9, day10, day11, day12] as DayFile[];
+const DAYS = [day0, day1, day2, day3, day4, day5, day6, day7, day8, day9, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19] as DayFile[];
 /** Days of the IT Edition (imangulov-games /krillioner-it): ids i<day>r<n>, rare prompts only. */
 const IT_DAYS = [itDay0, itDay1, itDay2, itDay3, itDay4, itDay5, itDay6, itDay7, itDay8, itDay9, itDay10, itDay11, itDay12, itDay13, itDay14, itDay15, itDay16, itDay17, itDay18, itDay19, itDay20, itDay21, itDay22, itDay23, itDay24, itDay25, itDay26, itDay27, itDay28, itDay29, itDay30] as DayFile[];
 const PROMPTS = new Map<string, Prompt>([...DAYS, ...IT_DAYS].flatMap((day) => [...day.rare, ...day.common]).map((p) => [p.id, p]));
